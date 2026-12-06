@@ -1,6 +1,6 @@
 ---
 title: "Multiple Regression Analysis: Maryland Voter Turnout"
-name: "YOUR NAME HERE"
+name: "Cait Heiderman"
 ---
 
 # Introduction
@@ -26,7 +26,7 @@ head(md_turnout)
 
 Before building our model, let's explore the data to understand the variables and their relationships. Examine the correlation matrix to see how the independent variables relate to each other and to the dependent variable (voter turnout). Which variables seem to be correlated? Are there any that are not correlated at all? Also look at the multiple scatterplots. Which variables seem to have a linear relationship with the dependent variable? Which do not?
 
-ANSWER HERE
+pct_white seems to be positively correlated with turnout. pct_bachelors_higher seems to be positively correlated with income. The scatterplots show a positive correlation income, median age, pct bachelors degree and pct white. pct white seems to have the most positive linear relationship with the DV, while pct unemployed has the most negative linear relationship. pct white and population have negative correlation. 
 
 ```{r}
 # Summary statistics
@@ -87,7 +87,8 @@ The coefficients tell us the estimated effect of each independent variable on th
 
 Examine the output of the model, checking the coefficients, residuals, and overall model fit. How well does this multiple variable model predict turnout? Do any of the variables seem to be insignificant? Is this a useful model, based on what you've seen? Why?
 
-ANSWER HERE
+The adjusted r-square predicts the turnout well. population, pct bachelors higher and pct unemployed are statistically insignificant. Yes, the model seems useful because it gives a good baseline for statistically significant variables like income, pct white and median age. 
+
 
 ```{r}
 # Build initial model with all predictors
@@ -101,19 +102,27 @@ summary(initial_model)
 
 Create three alternative models by adding or removing variables to see if we can improve the model's performance. Turnout will always be the dependent variable, but you should alter the independent variables by removing or adding some. Then compare the models using adjusted R-squared values. Are any of the models significantly better than the others?
 
-ANSWER HERE
+The full model is better than 2,3 and 4. Model 3 is the next best option with an Adjusted R-squared of 0.526107.
+
+Here were all of the adjusted r-squared:
+Model 1 (Full model) - Adjusted R-squared: 0.8022713 
+Model 2 - Adjusted R-squared: 0.4569641 
+Model 3 - Adjusted R-squared: 0.526107 
+Model 4 - Adjusted R-squared: 0.2111296 
+
+
 
 ```{r}
 # Model 2
-model2 <- lm(turnout ~ REPLACE ME, data = md_turnout)
+model2 <- lm(turnout ~ pct_white, data = md_turnout)
 summary(model2)
 
 # Model 3
-model3 <- lm(turnout ~ REPLACE ME, data = md_turnout)
+model3 <- lm(turnout ~ pct_unemployed, data = md_turnout)
 summary(model3)
 
 # Model 4
-model4 <- lm(turnout ~ REPLACE ME, data = md_turnout)
+model4 <- lm(turnout ~ median_age, data = md_turnout)
 summary(model4)
 
 # Compare models
@@ -141,4 +150,5 @@ ggplot(model_comparison, aes(x = reorder(Model, Adjusted_R_squared), y = Adjuste
 
 Without using the words "multiple regression model", describe how you could use this analysis to cover an election or voter participation story.
 
-ANSWER HERE
+I could use this analysis to cover an election by using the tool to isolate shifts in the relationships between variables. I can compre variables to see if single variables have a larger effect than others. For example, I could isolate pct_unemployed to compare it to every other variable. 
+

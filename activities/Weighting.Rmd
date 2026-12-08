@@ -93,10 +93,13 @@ ggplot(nonvoters_data, aes(x = weight)) +
 **Questions:**
 
 1. What is the range of weights in this dataset?
+0 through 3.
 
 2. What does it mean when a respondent has a weight of 0.23? What about 3.04?
+0.23 means the respondenr is overrepresented. 3.04 means the respondent is underrepresented. 
 
 3. Why might some respondents be weighted more heavily than others?
+More available respondents for the survey. 
 
 # Exercise 1: Voter Categories and Weighting
 
@@ -232,7 +235,10 @@ kable(comparison, digits = 1, caption = "Difference Between Weighted and Unweigh
 **Answer These Questions:**
 
 1. Which voter category shows the biggest difference between weighted and unweighted results?
+Rarely/ never.
 
 2. How might these differences affect reporting on likely voter turnout?
+If there are major differences in points, not weighting the results could possibly lead to incorrect reporting. 
 
 3. Why do you think these differences exist? What does this tell us about who might be over or under-represented in the sample?
+Different numbers of respondents can create under/ overrepresentation. Rarely/never might be underrepresented. 

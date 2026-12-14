@@ -1,1 +1,15 @@
-h
+JOUR405 Final Project: Grammy Award for Record of the Year
+by Cait Heiderman
+
+
+#Load the CSV data on Grammy ROTY Winners since 
+```{r}
+library(tidyverse)
+roty_data <- read_csv("https://raw.githubusercontent.com/cheiderman/JOUR405/refs/heads/main/project/JOUR405%20Final%20Project%20Data%20ROTY%20-%20data.csv")
+```
+
+***H1 (lyric count): Records with higher total lyric count are more likely to win the Grammy Award for Record of the Year. ***
+
+***H2 (BPM): Records with a faster average BPM are more likely to win the Grammy Award for Record of the Year than other nominees.***
+
+***H3 (Key): Songs in major keys are more likely to win the Grammy Award for Record of the Year than songs in minor keys. ***

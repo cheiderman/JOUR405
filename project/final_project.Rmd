@@ -46,7 +46,7 @@ t.test(
 -Mean lyric count for non-winners (0) is  425.4161
 -Mean lyric count for winners (1) is 359.8519
 -T-statistic is -1.7663. The negative value tells me that winners had a lower average lyric count than non-winners
--P-value is 0.08569. Because the p-value is more than 0.05, the test did not yield statistically significant evidence that the average lyric count differs between winners and non-winners. 
+-P-value is 0.9572. Because the p-value is more than 0.05, the test did not yield statistically significant evidence that the average lyric count differs between winners and non-winners. 
 
 
 ######
@@ -89,7 +89,7 @@ t.test(
 -Mean bpm for non-winners (0) is  123.8759
 -Mean bpm for winners (1) is 113.8519
 -T-statistic is -1.8395. The negative value tells me that winners had a lower BPM count than non-winners.
--P-value is 0.07239. Because the p-value is more than 0.05, the test did not yield statistically significant evidence that the average bpm differs between winners and non-winners. 
+-P-value is 0.9638. Because the p-value is more than 0.05, the test did not yield statistically significant evidence that the average bpm differs between winners and non-winners. 
 
 
 #######
@@ -108,7 +108,7 @@ mode_table
 ```
 
 ```{r}
-chisq.test(mode_table)
+(fisher.test(mode_table))
 ```
 
 ```{r}
@@ -126,6 +126,13 @@ roty_data |>
 
 ################
 
+```{r}
+roty_data <- roty_data |>
+  mutate(major = as.numeric(mode == "major"))
+```
+```{r}
+table(roty_data$mode, roty_data$major)
+```
 
 ##Multiple comparisons
 Comparing BPM and lyric count
@@ -143,10 +150,14 @@ cor.test(
 ```
 
 ##Multiple comparisons
+
+
+##Multiple comparisons
 BPM and Mode
 Test: Pearson test
 IV: Mode (Major = 1, Minor = 0)
 DV: BPM
+
 
 ```{r}
 cor.test(
@@ -168,6 +179,7 @@ Mode and lyric count
 Test: Pearson test
 IV: Mode (Major = 1, Minor = 0)
 DV: lyric_count
+
 
 ```{r}
 cor.test(

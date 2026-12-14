@@ -8,12 +8,36 @@ library(tidyverse)
 roty_data <- read_csv("https://raw.githubusercontent.com/cheiderman/JOUR405/refs/heads/main/project/JOUR405%20Final%20Project%20Data%20ROTY%20-%20data.csv")
 ```
 
-***H1 (lyric count): Records with higher total lyric count are more likely to win the Grammy Award for Record of the Year. ***
+#RESEARCH QUESTION
+If we compare the songs nominated for the ROTY Grammy Award since 2000, can we determine if certain characteristics make the record more likely to win? 
 
-***H2 (BPM): Records with a faster average BPM are more likely to win the Grammy Award for Record of the Year than other nominees.***
+#HYPOTHESES
 
-***H3 (Key): Songs in major keys are more likely to win the Grammy Award for Record of the Year than songs in minor keys. ***
+H1 (lyric count): Records with higher total lyric count are more likely to win the Grammy Award for Record of the Year.
 
+H2 (BPM): Records with a faster average BPM are more likely to win the Grammy Award for Record of the Year than other nominees.
+
+H3 (Key): Songs in major keys are more likely to win the Grammy Award for Record of the Year than songs in minor keys.
+
+#INFORMATION ON DATA COLLECTION
+For this project, I used official data from the Recording Academy to determine the list of nominees and winners for each year (2000 - 2026). You can find the official list here: https://www.grammy.com/awards/categories/record-of-the-year/2027/ 
+
+To determine the lyric count of each song nominated for ROTY between 2000-2026, I entered the name of each song into AZlryics.com and pasted them into tunebat.com to determine https://wordcounter.io/ the number of lyrics in each song. For this data, I counted total words including repeated choruses. However, I did not include names of artists or song features that may have been noted in the AZlryics.com page for the songs. Only lyrics were included. 
+
+To determine the BPM (beats per minute) and the song key, I manually entered each song into tunebat.com. 
+
+Here is a key to better understand my CSV data: 
+--year: Year of the Grammy ceremony (2000–2026)
+--song_title: Name of the nominated song track
+--artist: Name of performing artist
+--is_winner: Grouped by 1 and 0. 1 for Record of the Year winners, 0 for nominees.
+--lyric_count: Total word count in the lyrics, including repeated choruses
+--bpm: Beats per minute
+--key: Key letter of the song
+--mode: Used to compare Major key vs. Minor key
+--key_mode: This will help combine key letter with the mode.
+
+#DESCRIPTIVE STATISTICS
 
 ```{r}
 roty_data |>

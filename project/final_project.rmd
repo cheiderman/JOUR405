@@ -2,7 +2,7 @@ JOUR405 Final Project: Grammy Award for Record of the Year
 by Cait Heiderman
 
 
-#Load the CSV data on Grammy ROTY Winners since 
+#Load the CSV data on Grammy ROTY Nominees and Winners from 2000 to 2026
 ```{r}
 library(tidyverse)
 roty_data <- read_csv("https://raw.githubusercontent.com/cheiderman/JOUR405/refs/heads/main/project/JOUR405%20Final%20Project%20Data%20ROTY%20-%20data.csv")
@@ -13,3 +13,27 @@ roty_data <- read_csv("https://raw.githubusercontent.com/cheiderman/JOUR405/refs
 ***H2 (BPM): Records with a faster average BPM are more likely to win the Grammy Award for Record of the Year than other nominees.***
 
 ***H3 (Key): Songs in major keys are more likely to win the Grammy Award for Record of the Year than songs in minor keys. ***
+
+
+```{r}
+roty_data |>
+  group_by(is_winner) |>
+  summarize(
+    total_songs = n(),
+    mean_lyrics = mean(lyric_count, na.rm = TRUE),
+    mean_bpm = mean(bpm, na.rm = TRUE),
+    sd_lyrics = sd(lyric_count, na.rm = TRUE),
+    sd_bpm = sd(bpm, na.rm = TRUE)
+  )
+```
+
+
+```{r}
+roty_data |>
+  group_by(mode) |>
+  summarize(
+    total_songs = n(),
+    winners = sum(is_winner),
+    win_percent = mean(is_winner) * 100
+  )
+```

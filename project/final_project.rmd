@@ -37,6 +37,18 @@ Here is a key to better understand my CSV data:
 --mode: Used to compare Major key vs. Minor key
 --key_mode: This will help combine key letter with the mode.
 
+```{r}
+roty_data <- roty_data|>
+  mutate(
+    is_winner = as.numeric(is_winner),
+    major = as.numeric(mode == "major"))
+```
+
+```{r}
+table(roty_data$is_winner)
+table(roty_data$mode, roty_data$major)
+```
+
 #DESCRIPTIVE STATISTICS
 
 ```{r}
@@ -59,5 +71,221 @@ roty_data |>
     total_songs = n(),
     winners = sum(is_winner),
     win_percent = mean(is_winner) * 100
+  )
+```
+
+```{r}
+roty_data |>
+  group_by(mode) |>
+  summarize(
+    total_songs = n(),
+    mean_lyrics = mean(lyric_count, na.rm = TRUE),
+    mean_bpm = mean(bpm, na.rm = TRUE)
+  )
+```
+
+#HYPOTHESES
+
+H1 - Lyric Count
+
+```{r}
+t.test(
+  roty_data$lyric_count[roty_data$is_winner == 1],
+  roty_data$lyric_count[roty_data$is_winner == 0],
+  alternative = "greater",
+  var.equal = FALSE)
+```
+
+H2 - BPM
+
+```{r}
+t.test(
+  roty_data$bpm[roty_data$is_winner == 1],
+  roty_data$bpm[roty_data$is_winner == 0],
+  alternative = "greater",
+  var.equal = FALSE)
+```
+
+H3 - Mode
+
+```{r}
+mode_table <- table(
+  roty_data$mode, 
+  roty_data$is_winner)
+```
+```{r}
+mode_table
+```
+```{r}
+(fisher.test(mode_table))
+```
+
+#MULTIPLE COMPARISONS
+
+BPM AND LYRIC COUNT
+
+```{r}
+cor.test(
+  roty_data$bpm,
+  roty_data$lyric_count,
+  method = "pearson"
+)
+```
+
+BPM AND MAJOR
+
+```{r}
+cor.test(
+  roty_data$major,
+  roty_data$bpm,
+  method = "pearson"
+)
+```
+
+Major AND LYRIC COUNT
+```{r}
+cor.test(
+  roty_data$major,
+  roty_data$lyric_count,
+  method = "pearson"
+)
+```
+
+MODEL
+
+```{r}
+logit_model <- glm(
+ is_winner ~ bpm + major + lyric_count, 
+ data = roty_data, 
+ family = binomial)
+```
+
+```{r}
+summary(logit_model)
+```
+
+```{r}
+exp(coef(logit_model))
+```
+
+```{r}
+ggplot(roty_data, aes( 
+  x = bpm, 
+  y = lyric_count, 
+  color = factor(is_winner))) + 
+  geom_point(size = 3) + 
+  scale_color_manual(
+    name = "Winning Status", 
+    labels = c("Non-winner", "Winner"),
+    values= c("lightblue", "gold")) + 
+  labs(title = "BPM and Lyric Count Among ROTY Nominees",
+       x = "Beats Per Minute (BPM)", 
+       y = "Lyric Count" ) + 
+  theme_minimal()
+```
+
+```{r}
+#Calculates the average BPM by year
+yearly_pattern <- roty_data %>%
+  group_by(year) %>%
+  summarize(
+    avg_bpm = mean(bpm, na.rm = TRUE),
+    avg_lyrics = mean(lyric_count, na.rm = TRUE)
+  )
+
+# Plot yearly pattern for BPM
+ggplot(yearly_pattern, aes(x = year, y = avg_bpm, group = 1)) +
+  geom_line() +
+  geom_point() +
+  theme_minimal() +
+  labs(title = "Average Beats per Minute of Grammy Record of the Year Nominees by Year (2000-2026)",
+       x = "Grammy Year",
+       y = "Average Beats per Minute",
+       caption = "Source: Cait Heiderman's Grammy Record of the Year dataset for the  JOUR405 Final Project")
+```
+
+
+```{r}
+#Calculates the average BPM by year
+yearly_pattern <- roty_data %>%
+  group_by(year) %>%
+  summarize(
+    avg_bpm = mean(bpm, na.rm = TRUE),
+    avg_lyrics = mean(lyric_count, na.rm = TRUE)
+  )
+
+# Plot yearly pattern for Lyric Count
+ggplot(yearly_pattern, aes(x = year, y = avg_lyrics, group = 1)) +
+  geom_line() +
+  geom_point() +
+  theme_minimal() +
+  labs(title = "Average Lyric Count of Grammy Record of the Year Nominees by Year (2000-2026)",
+       x = "Grammy Year",
+       y = "Average Lyric Count",
+       caption = "Source: Cait Heiderman's Grammy Record of the Year dataset for the  JOUR405 Final Project")
+```
+
+
+```{r}
+mode_compare <- roty_data |>
+  group_by(mode)|>
+  summarize(win_pct = mean(is_winner) * 100)
+
+ggplot(mode_compare, aes(
+  x=mode,
+  y=win_pct
+))+
+  geom_bar(stat = "identity", fill = "pink" )+
+  theme_minimal()+
+  labs(
+    title = "Winning Percentage by Musical Mode of ROTY Nominees",
+    x= "Mode",
+    y= "Percentage of ROTY Nominees that Won",
+    caption="Source: Cait Heiderman's Grammy Record of the Year dataset for the  JOUR405 Final Project"
+  )
+```
+
+```{r}
+lyric_mode <- roty_data |>
+  group_by(mode)|>
+  summarize(avg_lyrics = mean(lyric_count, na.rm = TRUE)
+  )
+
+ggplot(lyric_mode, aes(
+  x=mode,
+  y=avg_lyrics
+))+
+  geom_bar(stat = "identity", fill = "purple" )+
+  theme_minimal()+
+  labs(
+    title = "Average Lyric Count by Musical Mode of ROTY Nominees",
+    x= "Musical Mode",
+    y= "Average Lyric Count",
+    caption="Source: Cait Heiderman's Grammy Record of the Year dataset for the  JOUR405 Final Project"
+  )
+```
+
+
+
+```{r}
+lyric_win <- roty_data |>
+  group_by(is_winner)|>
+  summarize(
+    avg_lyrics = mean(lyric_count, na.rm = TRUE)
+  )
+
+ggplot(lyric_win, aes(
+  x = factor(is_winner),
+  y = avg_lyrics
+)) +
+  geom_bar(stat = "identity", fill = "orange" )+
+  scale_x_discrete(labels= c("Non-winner", "Winner"))+
+  ##Note- I used this as a reference for the labels: https://r-statistics.co/ggplot2-scale_x_discrete-in-R.html
+  theme_minimal()+
+  labs(
+    title = "Average Lyric Count by Win Status of ROTY Nominees",
+    x= "Win Status",
+    y= "Average Lyric Count",
+    caption="Source: Cait Heiderman's Grammy Record of the Year dataset for the JOUR405 Final Project"
   )
 ```

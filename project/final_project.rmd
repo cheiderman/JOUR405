@@ -1,5 +1,5 @@
-JOUR405 Final Project: Grammy Award for Record of the Year
-by Cait Heiderman
+#JOUR405 Final Project: Grammy Award for Record of the Year
+#by Cait Heiderman
 
 
 #Load the CSV data on Grammy ROTY Nominees and Winners from 2000 to 2026
@@ -12,7 +12,6 @@ roty_data <- read_csv("https://raw.githubusercontent.com/cheiderman/JOUR405/refs
 If we compare the songs nominated for the ROTY Grammy Award since 2000, can we determine if certain characteristics make the record more likely to win? 
 
 #HYPOTHESES
-
 H1 (lyric count): Records with higher total lyric count are more likely to win the Grammy Award for Record of the Year.
 
 H2 (BPM): Records with a faster average BPM are more likely to win the Grammy Award for Record of the Year than other nominees.
@@ -20,9 +19,9 @@ H2 (BPM): Records with a faster average BPM are more likely to win the Grammy Aw
 H3 (Key): Songs in major keys are more likely to win the Grammy Award for Record of the Year than songs in minor keys.
 
 #INFORMATION ON DATA COLLECTION
-For this project, I used official data from the Recording Academy to determine the list of nominees and winners for each year (2000 - 2026). You can find the official list here: https://www.grammy.com/awards/categories/record-of-the-year/2027/ 
+For this project, I used official data from the Recording Academy to determine the list of ROTY nominees and winners for each year (2000 - 2026). You can find the official list here: https://www.grammy.com/awards/categories/record-of-the-year/2027/ 
 
-To determine the lyric count of each song nominated for ROTY between 2000-2026, I entered the name of each song into AZlryics.com and pasted them into tunebat.com to determine https://wordcounter.io/ the number of lyrics in each song. For this data, I counted total words including repeated choruses. However, I did not include names of artists or song features that may have been noted in the AZlryics.com page for the songs. Only lyrics were included. 
+To determine the lyric count of each song nominated for ROTY between 2000-2026, I entered the name of each song into AZlryics.com and pasted them into https://wordcounter.io/ to determine the number of lyrics in each song. For this data, I counted total words including repeated choruses. However, I did not include names of artists or song features that may have been noted in the AZlryics.com page for the songs. Only lyrics were included. 
 
 To determine the BPM (beats per minute) and the song key, I manually entered each song into tunebat.com. 
 
@@ -40,6 +39,7 @@ Here is a key to better understand my CSV data:
 ```{r}
 roty_data <- roty_data|>
   mutate(
+    mode = str_trim(mode), ##Used this as a reference: https://stringr.tidyverse.org/reference/str_trim.html
     is_winner = as.numeric(is_winner),
     major = as.numeric(mode == "major"))
 ```
@@ -51,6 +51,7 @@ table(roty_data$mode, roty_data$major)
 
 #DESCRIPTIVE STATISTICS
 
+I want to compare winners and nonwinners using average lyric count and beats per minute. 
 ```{r}
 roty_data |>
   group_by(is_winner) |>
@@ -63,7 +64,7 @@ roty_data |>
   )
 ```
 
-
+This will compare songs in major or minor by winning percentages.
 ```{r}
 roty_data |>
   group_by(mode) |>
@@ -74,6 +75,7 @@ roty_data |>
   )
 ```
 
+This will compare average lyric count and beats per minute by mode.
 ```{r}
 roty_data |>
   group_by(mode) |>
@@ -86,7 +88,7 @@ roty_data |>
 
 #HYPOTHESES
 
-H1 - Lyric Count
+#H1 (lyric count): Records with higher total lyric count are more likely to win the Grammy Award for Record of the Year.
 
 ```{r}
 t.test(
@@ -96,7 +98,7 @@ t.test(
   var.equal = FALSE)
 ```
 
-H2 - BPM
+#H2 (BPM): Records with a faster average BPM are more likely to win the Grammy Award for Record of the Year than other nominees.
 
 ```{r}
 t.test(
@@ -106,7 +108,7 @@ t.test(
   var.equal = FALSE)
 ```
 
-H3 - Mode
+#H3 (Key): Songs in major keys are more likely to win the Grammy Award for Record of the Year than songs in minor keys.
 
 ```{r}
 mode_table <- table(
@@ -122,7 +124,7 @@ mode_table
 
 #MULTIPLE COMPARISONS
 
-BPM AND LYRIC COUNT
+#BPM AND LYRIC COUNT
 
 ```{r}
 cor.test(
@@ -132,7 +134,7 @@ cor.test(
 )
 ```
 
-BPM AND MAJOR
+#BPM AND MAJOR
 
 ```{r}
 cor.test(
@@ -142,7 +144,7 @@ cor.test(
 )
 ```
 
-Major AND LYRIC COUNT
+#MAJOR AND LYRIC COUNT
 ```{r}
 cor.test(
   roty_data$major,
@@ -151,7 +153,7 @@ cor.test(
 )
 ```
 
-MODEL
+#LOGISTIC REGRESSION
 
 ```{r}
 logit_model <- glm(
@@ -167,6 +169,8 @@ summary(logit_model)
 ```{r}
 exp(coef(logit_model))
 ```
+
+#VISUALIZATIONS
 
 ```{r}
 ggplot(roty_data, aes( 
@@ -289,3 +293,6 @@ ggplot(lyric_win, aes(
     caption="Source: Cait Heiderman's Grammy Record of the Year dataset for the JOUR405 Final Project"
   )
 ```
+#CONCLUSION
+
+#STORY PITCH

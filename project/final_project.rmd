@@ -71,7 +71,7 @@ roty_data |>
 Evaluation: 
 --For non-winners (0), there are 137 total songs. The average number of lyrics for non-winners is 425.4161, and the average bpm for non-winners is 124.8759. For non-winners, lyric count deviates 173.5335 from the mean and bpm count deviates 31.91612 from the mean. 
 --For winners (1), there are 27 total songs. The average number of lyrics for winners is 359.8519, and the average bpm for winners is 113.8519. For winners, lyric count deviates 176.8204 from the mean and bpm count deviates 24.51484 from the mean. 
-Other than the difference in total songs between non-winners and winners, the mean lyrics, mean bpm, sd lyrics and sd bpm are fairly close between both. While the descriptive statistics cannot tell me that the characteristics are statistically significant or not, they can show a pattern in the data from the start. 
+Other than the difference in total songs between non-winners and winners, the mean lyrics, mean bpm, sd lyrics and sd bpm are fairly close between both. While the descriptive statistics cannot tell me that the characteristics are statistically significant or not, they can show a pattern in the data from the start.
 
 Purpose: Compares songs in major or minor to see if they have differing winning percentages. It will compare major vs minor songs, as well as how many songs fall in each category with their win percentage.
 ```{r}
@@ -107,6 +107,7 @@ There are double the amount of nominated ROTY songs in a major key over a minor 
 
 #H1 (lyric count): Records with higher total lyric count are more likely to win the Grammy Award for Record of the Year.
 
+Purpose: The T-test will determine if there is a statistically significant difference between the averages for lyric count and non-winning/ winning songs. I can use the output to determine whether songs that win ROTY have a different average lyric count than non-winners. 
 ```{r}
 t.test(
   roty_data$lyric_count[roty_data$is_winner == 1],
@@ -114,9 +115,11 @@ t.test(
   alternative = "greater",
   var.equal = FALSE)
 ```
+Evaluation: The results show winning songs had an average lyric count of 359.8519, compared to non-winners with 425.42. The t-statistic is -1.7663, with the negative number indicating that winning ROTY songs had lower average lyric count than non-winners. The p-value was 0.9572, which is greater than the .05 significance level, indicating the different is not statistically significant. These results do not support H1 and support the opposite of my prediction. 
 
 #H2 (BPM): Records with a faster average BPM are more likely to win the Grammy Award for Record of the Year than other nominees.
 
+Purpose: The T-test will determine if there is a statistically significant difference between the averages for bpm and non-winning/ winning songs. I can use the output to determine whether songs that win ROTY have a faster and different bpm than non-winners. 
 ```{r}
 t.test(
   roty_data$bpm[roty_data$is_winner == 1],
@@ -124,9 +127,11 @@ t.test(
   alternative = "greater",
   var.equal = FALSE)
 ```
+Evaluation: The results show winning songs had an average bpm of 113.8519, compared to non-winners with 123.8759. The t-statistic is -1.8395, with the negative number indicating that winning ROTY songs had lower average bpm than non-winners. The p-value was 0.9638, which is greater than the .05 significance level, indicating the different is not statistically significant. These results do not support H2 and support the opposite of my prediction. 
 
 #H3 (Key): Songs in major keys are more likely to win the Grammy Award for Record of the Year than songs in minor keys.
 
+Purpose: This creates a table comparing mode and winning status. The rows are mode (major or minor) and the columns are winning status (0 = non-winner, 1 = winner)
 ```{r}
 mode_table <- table(
   roty_data$mode, 
@@ -135,14 +140,19 @@ mode_table <- table(
 ```{r}
 mode_table
 ```
+Evaluation: The table displays that 88 major key songs did not win and 23 won. It also shows that 49 minor key songs did not win and 4 won.
+
+Purpose: This helps determine if there is a statistically significant relationship between mode and ROTY winning status.
 ```{r}
 (fisher.test(mode_table))
 ```
+Evaluation: The p-value is 0.04193, which is less than the .05 significance level, which tells me that there is an statistically significant relationship between mode and winning status. The odds ratio was 0.3142236, which indicated that major key songs had a higher chance of winning than minor key songs. H3 is supported because the Fisher's test yielded a statistically significant relationship between mode and ROTY win status, with major keys having a higher chance of winning over minor key songs. 
 
 #MULTIPLE COMPARISONS
 
 #BPM AND LYRIC COUNT
 
+Purpose: Pearson correlation examines if songs with higher bpm also have higher lyric counts. 
 ```{r}
 cor.test(
   roty_data$bpm,
@@ -150,9 +160,11 @@ cor.test(
   method = "pearson"
 )
 ```
+Evaluation: The correlation of -0.003830017 tells me that there is nearly no relationship between bpm and lyric count. The p-value of 0.9612, which is higher than .05, backs this up. This tells me that there is no statistically signficant relationship between a songs tempo and its lyric count. 
 
 #BPM AND MAJOR
 
+Purpose: Pearson correlation examines if songs in major keys tend to have faster/slower bpm than songs in minor keys.
 ```{r}
 cor.test(
   roty_data$major,
@@ -160,8 +172,11 @@ cor.test(
   method = "pearson"
 )
 ```
+Evaluation: The correlation of -0.06291842 tells me that there is nearly no relationship between bpm and song key. The negative correlation tells me that major key songs tend to have a lower bpm than minor key songs. The p-value of 0.4235, which is higher than .05. This tells me that there is no statistically signficant relationship between a songs tempo and its key. 
 
 #MAJOR AND LYRIC COUNT
+
+Purpose: Pearson correlation examines if songs in major keys tend to have higher/lower lyric counts than songs in minor keys.
 ```{r}
 cor.test(
   roty_data$major,
@@ -169,9 +184,11 @@ cor.test(
   method = "pearson"
 )
 ```
+Evaluation: The correlation of -0.2245603 tells me that there is a weak negative relationship between lyric count and major song keys. This tells me that major key songs have lower lyric counts than minor key songs. The p-value of 0.003843 is higher than .05, which is statistically significant. These results provide a statistically signficant relationship between mode and lyric count.
 
 #LOGISTIC REGRESSION
 
+Purpose: This combines my 3 IV's (bpm, mode and lyric count) to see the relationship with the likelihood of winning the ROTY Grammy award.
 ```{r}
 logit_model <- glm(
  is_winner ~ bpm + major + lyric_count, 
@@ -182,13 +199,26 @@ logit_model <- glm(
 ```{r}
 summary(logit_model)
 ```
+Evaluation: 
+--BPM: Estimate is -0.010745. P-value is 0.1486. These tell me that a higher bpm has a relationship with lower odds of winning, but the p-value shows the relationship itself is not significant.
+--Major:Estimate is  1.017958. P-value is 0.0795. These tell me that songs in a major key have better odds of winning, but the p-value shows the relationship itself is not significant.
+--Lyric count: Estimate is -0.001995. P-value is 0.1615. These tell me that higher lyric counts have a relationship with lower odds of winning, but the p-value shows the relationship itself is not significant. 
 
+Purpose: This model will make my data easier to interpret by converting the coefficients into odds ratios.
 ```{r}
 exp(coef(logit_model))
 ```
+Evaluation: 
+--BPM: Odds ratio of 0.9893127. This tells me that each additional bpm number leads to a 1.07% lower chance of winning ROTY. 
+--Major: Odds ratio of 2.7675370. This tells me that major key songs are 2.77 times more likely to win ROTY than minor key songs. 
+--Lyric count: Odds ratio of 0.9980065. This tells me that each additional lyric lowers the odds of winning ROTY by 0.20%. 
+The Fisher's test showed a statistically significant association between major key songs and winning. However, the logistic regression suggests the relationship is not statistically significant. 
 
 #VISUALIZATIONS
 
+#Scatterplot for bpm and lyric count among ROTY nominees
+
+Purpose: Examine the relationship between bpm and lyric count among ROTY nominees. 
 ```{r}
 ggplot(roty_data, aes( 
   x = bpm, 
@@ -204,7 +234,11 @@ ggplot(roty_data, aes(
        y = "Lyric Count" ) + 
   theme_minimal()
 ```
+Evaluation: Non-winners are represented by light blue and winners by yellow. The gaol of the scatterplot was to visually see if winners tend to have higher bpm and lyric count, as suggested in my hypotheses. The scatterplot is spread out and does not indicate a clear relationship, supporting the findings in the Pearson test. 
 
+#Average bpm by Grammy year
+
+Purpose: Examines how average bpm of ROTY nominees changes over time (2000-2026). 
 ```{r}
 #Calculates the average BPM by year
 yearly_pattern <- roty_data %>%
@@ -224,8 +258,11 @@ ggplot(yearly_pattern, aes(x = year, y = avg_bpm, group = 1)) +
        y = "Average Beats per Minute",
        caption = "Source: Cait Heiderman's Grammy Record of the Year dataset for the  JOUR405 Final Project")
 ```
+Evaluation: The graph shows the average tempo over the timeline of the dataset (2000-2026). The average bpm of ROTY nominated songs fluctuated over time. 
 
+#Average lyric count by Grammy year
 
+Purpose: Examines how average lyric count of ROTY nominees changes over time (2000-2026). 
 ```{r}
 #Calculates the average BPM by year
 yearly_pattern <- roty_data %>%
@@ -245,8 +282,11 @@ ggplot(yearly_pattern, aes(x = year, y = avg_lyrics, group = 1)) +
        y = "Average Lyric Count",
        caption = "Source: Cait Heiderman's Grammy Record of the Year dataset for the  JOUR405 Final Project")
 ```
+Evaluation: The graph shows the average lyric count over the timeline of the dataset (2000-2026). The average lyric count of ROTY nominated songs fluctuated over time. 
 
+#Win percentage by mode
 
+Purpose: Compares ROTY nominees key and win status.
 ```{r}
 mode_compare <- roty_data |>
   group_by(mode)|>
@@ -265,51 +305,46 @@ ggplot(mode_compare, aes(
     caption="Source: Cait Heiderman's Grammy Record of the Year dataset for the  JOUR405 Final Project"
   )
 ```
+Evaluation: There is a higher winning percentage for major key songs. 
 
-```{r}
-lyric_mode <- roty_data |>
-  group_by(mode)|>
-  summarize(avg_lyrics = mean(lyric_count, na.rm = TRUE)
-  )
+#CONCLUSION/ STORY PITCH
 
-ggplot(lyric_mode, aes(
-  x=mode,
-  y=avg_lyrics
-))+
-  geom_bar(stat = "identity", fill = "purple" )+
-  theme_minimal()+
-  labs(
-    title = "Average Lyric Count by Musical Mode of ROTY Nominees",
-    x= "Musical Mode",
-    y= "Average Lyric Count",
-    caption="Source: Cait Heiderman's Grammy Record of the Year dataset for the  JOUR405 Final Project"
-  )
-```
+MAIN FINDINGS:
+This project set to answer this question: if we compare the songs nominated for the ROTY Grammy Award since 2000, can we determine if certain characteristics make the record more likely to win? To determine whether this was plausible, I drafted three hypotheses to guide my tests: 
+--H1 (lyric count): Records with higher total lyric count are more likely to win the Grammy Award for Record of the Year.
+--H2 (BPM): Records with a faster average BPM are more likely to win the Grammy Award for Record of the Year than other nominees.
+--H3 (Key): Songs in major keys are more likely to win the Grammy Award for Record of the Year than songs in minor keys.
+
+To determine if my hypotheses were indeed statistically significant and plausible, I did numerous tests including 2 Welch's t-test's, 1 Fisher's t-test, 3 Pearson tests, 1 logistic regression, a scatterplot, a barplot and two timelines. 
+
+The overall findings from the tests I did told me that there is not a clear formula for winning the Grammy Record of the Year award based on lyric count, bpm and song key.
+
+My first hypothesis predicted that songs with higher total lyric count would be more likely to win. My analysis found that winning ROTY songs averages at around 360 lyrics, with non-winners averaging 425 lyrics. This difference was not statistically significant and indicated the opposite of my prediction.
 
 
+My second hypothesis predicted that songs with higher bpm would be more likely to win ROTY. My analysis found that winners averaged at around 114 bpm, with non-winners averaging at around 124 bpm. This difference was not statistically significant and indicated the opposite of my prediction.
 
-```{r}
-lyric_win <- roty_data |>
-  group_by(is_winner)|>
-  summarize(
-    avg_lyrics = mean(lyric_count, na.rm = TRUE)
-  )
+My third hypothesis predicted that songs in major keys would be more likely to win than songs in minor keys. I intially found that songs in a major key had a higher winning ROTY than minor key songs in my Pearson test. This became less significant when I did the logistic regression which controlled for bpm and lyric count. The results for this hypothesis were not conclusive enough to establish a clear relationship between key and win status. 
 
-ggplot(lyric_win, aes(
-  x = factor(is_winner),
-  y = avg_lyrics
-)) +
-  geom_bar(stat = "identity", fill = "orange" )+
-  scale_x_discrete(labels= c("Non-winner", "Winner"))+
-  ##Note- I used this as a reference for the labels: https://r-statistics.co/ggplot2-scale_x_discrete-in-R.html
-  theme_minimal()+
-  labs(
-    title = "Average Lyric Count by Win Status of ROTY Nominees",
-    x= "Win Status",
-    y= "Average Lyric Count",
-    caption="Source: Cait Heiderman's Grammy Record of the Year dataset for the JOUR405 Final Project"
-  )
-```
-#CONCLUSION
+The visusalizations helped to illustatue the comparisons of my variables and display how the ROTY nominees changed in bpm and lyric count over time. 
 
-#STORY PITCH
+One main limitation of this dataset is the time frame. It only pulls from nominees from 2000-2026, not the nominees since the beginning of the awards show. In addition, my analysis only focuses on three musical characteristics and does not include other factors for ROTY win.
+
+Ultimately, I found no straightforward answer for predicted a Grammy ROTY wwinner based on bpm, tempo and lyric count. 
+
+Based on my hypotheses, I would not write a story based on my findings. However, if this were a situation where I could change my predictions, I would change my H1 and H2 to reflect the opposite of my prediction. I would keep the same H3 but still share the results were inconclusive. 
+
+If my hypotheses were different, I would pitch this story:
+
+If we compare the songs nominated for the ROTY Grammy Award since 2000, can we determine if certain characteristics make the record more likely to win? 
+
+The data story would test these hypotheses: 
+--H1: Records with higher total lyric count are less likely to win the Grammy Award for Record of the Year.
+--H2 (BPM): Records with a faster average BPM are less likely to win the Grammy Award for Record of the Year than other nominees.
+--H3 (Key): Songs in major keys are more likely to win the Grammy Award for Record of the Year than songs in minor keys.
+
+My findings would most likely be:
+Records with lower total lyric counts are more likely to win the ROTY award. Records with slower average BPM are more likely to win the ROTY award. There is a slight argument that songs in major keys are more likely to win ROTY than songs in minor keys.
+
+I would prioritize speaking to sources familiar with the awards ceremony, as well as music production: Previous ROTY nominees and winners, Recording Academy historians, music producers, music scholars. 
+

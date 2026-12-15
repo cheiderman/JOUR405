@@ -36,22 +36,27 @@ Here is a key to better understand my CSV data:
 --mode: Used to compare Major key vs. Minor key
 --key_mode: This will help combine key letter with the mode.
 
+#DATA CLEANING & PREP 
+
+Purpose: This block of code is meant to prepare my data for the modifications I will make late in the project. I noticed that the mode column of my data had a few spaces, so I used str_trim to clean up the data (Used this as a reference: https://stringr.tidyverse.org/reference/str_trim.html). I also converted is_winner into a numeric variable so I can use it for calculations. 
 ```{r}
 roty_data <- roty_data|>
   mutate(
-    mode = str_trim(mode), ##Used this as a reference: https://stringr.tidyverse.org/reference/str_trim.html
+    mode = str_trim(mode),
     is_winner = as.numeric(is_winner),
     major = as.numeric(mode == "major"))
 ```
 
+Purpose:This counts the number of observations for winning status and helps me understand the distribution of mode and major. 
 ```{r}
 table(roty_data$is_winner)
 table(roty_data$mode, roty_data$major)
 ```
+Evaluation: These cleaning tools helped format my data before running additional tests
 
 #DESCRIPTIVE STATISTICS
 
-I want to compare winners and nonwinners using average lyric count and beats per minute. 
+Purpose: Compare the winners and nonwinners by comparing average lyric count and BPM. In this block, I find the total number of songs in the dataset, average number of lyrics and the average bpm. I also find the standard deviation (aka variation within the group) for bpm and lyrics. 
 ```{r}
 roty_data |>
   group_by(is_winner) |>
@@ -63,8 +68,12 @@ roty_data |>
     sd_bpm = sd(bpm, na.rm = TRUE)
   )
 ```
+Evaluation: 
+--For non-winners (0), there are 137 total songs. The average number of lyrics for non-winners is 425.4161, and the average bpm for non-winners is 124.8759. For non-winners, lyric count deviates 173.5335 from the mean and bpm count deviates 31.91612 from the mean. 
+--For winners (1), there are 27 total songs. The average number of lyrics for winners is 359.8519, and the average bpm for winners is 113.8519. For winners, lyric count deviates 176.8204 from the mean and bpm count deviates 24.51484 from the mean. 
+Other than the difference in total songs between non-winners and winners, the mean lyrics, mean bpm, sd lyrics and sd bpm are fairly close between both. While the descriptive statistics cannot tell me that the characteristics are statistically significant or not, they can show a pattern in the data from the start. 
 
-This will compare songs in major or minor by winning percentages.
+Purpose: Compares songs in major or minor to see if they have differing winning percentages. It will compare major vs minor songs, as well as how many songs fall in each category with their win percentage.
 ```{r}
 roty_data |>
   group_by(mode) |>
@@ -74,8 +83,12 @@ roty_data |>
     win_percent = mean(is_winner) * 100
   )
 ```
+Evaluation: 
+--Major: 111 total songs from the dataset are in a major key. Of the winning songs, 23 of them are in a major key, with a win percentage of 20.72072%
+--Minor: 53 total songs from the dataset are in a minor key. Of the winning songs, 4 of them are in a minor key, with a win percentage of 7.54717%
+There are double the amount of nominated ROTY songs in a major key over a minor one. There are nearly 6x the amount of winning songs that are in a major key over songs that won in a minor key. 
 
-This will compare average lyric count and beats per minute by mode.
+Purpose: Compare songs in major/minor keys differ in characteristics. I will see mean lyrics and bpm for songs in major/minor keys. 
 ```{r}
 roty_data |>
   group_by(mode) |>
@@ -85,6 +98,10 @@ roty_data |>
     mean_bpm = mean(bpm, na.rm = TRUE)
   )
 ```
+Evaluation:
+--Major: 111 total songs in a major key. The lyric mean for major songs is 387.5135 and the bpm mean is 120.8829. 
+--Minor: 53 total songs in a major key. The lyric mean for major songs is 471.3962 and the bpm mean is 125.0377.
+There are double the amount of nominated ROTY songs in a major key over a minor one. The mean number of lyrics for minor songs is higher than the mean number of lyrics for major key songs. The mean bpm is around the same for both. 
 
 #HYPOTHESES
 

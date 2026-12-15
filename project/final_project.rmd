@@ -348,3 +348,4 @@ Records with lower total lyric counts are more likely to win the ROTY award. Rec
 
 I would prioritize speaking to sources familiar with the awards ceremony, as well as music production: Previous ROTY nominees and winners, Recording Academy historians, music producers, music scholars. 
 
+##Check my folder in GitHub for the work I did leading up to this final version of my project
